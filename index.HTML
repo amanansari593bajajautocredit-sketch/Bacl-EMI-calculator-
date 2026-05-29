@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="hi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BACL Finance Application</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background-color: #f1f5f9;
+            color: #333;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: #ffffff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        h2 {
+            text-align: center;
+            color: #1e3a8a;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 10px;
+            font-size: 22px;
+            letter-spacing: 1px;
+        }
+
+        .date-header {
+            display: flex;
+            justify-content: space-between;
+            background: #f8fafc;
+            padding: 10px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 14px;
+            color: #475569;
+        }
+
+        input[type="number"],
+        input[type="date"],
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 15px;
+            outline: none;
+            background: white;
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #3b82f6;
+        }
+
+        .row {
+            display: flex;
+            gap: 15px;
+        }
+
+        .row .form-group {
+            flex: 1;
+        }
+
+        .btn-calc {
+            width: 100%;
+            padding: 12px;
+            background-color: #1e3a8a;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .btn-calc:hover {
+            background-color: #1d4ed8;
+        }
+
+        .select-mode {
+            border: 2px solid #dc2626;
+            background-color: #fef2f2;
+            font-weight: bold;
+            color: #991b1b;
+        }
+
+        .select-highlight {
+            border: 2px solid #2563eb;
+            background-color: #eff6ff;
+            font-weight: bold;
+            color: #1e3a8a;
+        }
+
+        .results {
+            margin-top: 25px;
+            background: #f8fafc;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 15px;
+        }
+
+        .result-row:last-child {
+            border-bottom: none;
+        }
+
+        .highlight-yellow {
+            background-color: #fef08a;
+            font-weight: bold;
+            padding: 8px;
+            border-radius: 4px;
+            color: #000;
+        }
+
+        .highlight-green {
+            background-color: #dcfce7;
+            font-weight: bold;
+            padding: 8px;
+            border-radius: 4px;
+            color: #15803d;
+        }
+
+        .bold-text {
+            font-weight: bold;
+            color: #1e3a8a;
+        }
+
+        .ltv-display {
+            background-color: #f0fdf4;
+            border: 1px solid #bbf7d0;
+            color: #166534;
+            font-weight: bold;
+            padding: 10px;
+            border-radius: 6px;
+            text-align: center;
+            font-size: 16px;
+            display: block;
+        }
+
+        .disabled-input {
+            background-color: #e2e8f0 !important;
+            color: #64748b;
+            cursor: not-allowed;
+        }
+
+        /* Signature Area Design */
+        .signature-container {
+            margin-top: 30px;
+            display: flex;
+            justify-content: flex-end;
+            border-top: 1px dashed #cbd5e1;
+            padding-top: 20px;
+        }
+
+        .signature-box {
+            border: 2px dashed #1e3a8a;
+            padding: 15px;
+            width: 220px;
+            text-align: center;
+            border-radius: 6px;
+            background-color: #f8fafc;
+        }
+
+        .signature-line {
+            margin-top: 40px;
+            border-top: 1px solid #333;
+            padding-top: 5px;
+            font-size: 13px;
+            font-weight: bold;
+            color: #1e3a8a;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .container {
+                box-shadow: none;
+                max-width: 100%;
+                padding: 0;
+            }
+
+            .btn-calc {
+                display: none;
+            }
+
+            .select-mode,
+            .select-highlight {
+                border: 1px solid #cbd5e1;
+                background: transparent;
+            }
+
+            .signature-box {
+                background: transparent;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h2>BACL FINANCE APPLICATION</h2>
+
+        <div class="date-header">
+            <span>Today's Date: <span id="currentDate">28 May 2026</span></span>
+        </div>
+
+        <div class="form-group">
+            <label style="color: #991b1b; font-weight: bold;">Calculation Mode Select Karein:</label>
+            <select id="calcMode" class="select-mode" onchange="toggleMode()">
+                <option value="FINANCE_BASED" selected>Base Finance Amount Ke Hisaab Se</option>
+                <option value="DP_BASED">Customer Down Payment Ke Hisaab Se (Reverse Mode)</option>
+            </select>
+        </div>
+
+        <div class="row">
+            <div class="form-group">
+                <label>Tentative Disbursement Date</label>
+                <input type="date" id="disbDate" value="2026-05-26" onchange="calculateLogic()">
+            </div>
+            <div class="form-group">
+                <label>First EMI Due Date</label>
+                <input type="date" id="emiDate" value="2026-07-03" onchange="calculateLogic()">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label>On-Road Price (Total Amount)</label>
+            <input type="number" id="onRoadPrice" value="175000" oninput="calculateLogic()">
+        </div>
+
+        <div class="row">
+            <div class="form-group" style="flex: 2;">
+                <label id="financeLabel">Base Finance Amount</label>
+                <input type="number" id="financeAmount" value="90000" oninput="calculateLogic()">
+            </div>
+            <div class="form-group" style="flex: 1;">
+                <label>Auto LTV (%)</label>
+                <span id="resLtvPercent" class="ltv-display">0.0%</span>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label id="dpLabel" style="color: #b91c1c;">Customer Se Kitna Down Payment Lena Hai?</label>
+            <input type="number" id="customerDPInput" value="45000" class="disabled-input" disabled
+                oninput="calculateLogic()">
+        </div>
+
+        <div class="row">
+            <div class="form-group">
+                <label>Tenure (Months)</label>
+                <input type="number" id="tenure" value="36" oninput="calculateLogic()">
+            </div>
+            <div class="form-group">
+                <label>Rate of Interest Flat (ROI %)</label>
+                <input type="number" id="roi" value="3.5" step="0.01" oninput="calculateLogic()">
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="form-group">
+                <label>Processing Fee (%)</label>
+                <input type="number" id="processingPercent" value="2" step="0.1" oninput="calculateLogic()">
+            </div>
+            <div class="form-group">
+                <label>Document Charge</label>
+                <input type="number" id="docCharge" value="500" oninput="calculateLogic()">
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="form-group">
+                <label>Insurance Amount</label>
+                <input type="number" id="insurance" value="1500" oninput="calculateLogic()">
+            </div>
+            <div class="form-group">
+                <label>RSA Charges</label>
+                <input type="number" id="rsa" value="660" oninput="calculateLogic()">
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label style="color: #1e3a8a; font-weight: bold;">Pay Insurance & RSA in Cash (Down Payment)?</label>
+            <select id="payAddonCash" class="select-highlight" onchange="calculateLogic()">
+                <option value="YES">YES (Cash me jorein - Payout se minus hoga)</option>
+                <option value="NO" selected>NO (Loan me jorein)</option>
+            </select>
+        </div>
+
+        <button class="btn-calc" onclick="window.print()">Print Application</button>
+
+        <div class="results">
+            <div class="result-row">
+                <span>Grace Days (Auto Calculated):</span>
+                <span id="resGraceDays" class="bold-text">38</span>
+            </div>
+            <div class="result-row">
+                <span>Calculated Base Finance Amount:</span>
+                <span id="resBaseFinanceCalculated" class="bold-text" style="color: #1e3a8a;">0.00</span>
+            </div>
+            <div class="result-row">
+                <span>Final Funding Loan Amount:</span>
+                <span id="resFinalLoanAmt" class="bold-text" style="color: #1e3a8a; font-size: 16px;">0.00</span>
+            </div>
+            <div class="result-row">
+                <span>Calculated Processing Fee Amount:</span>
+                <span id="resProcessingAmt" class="bold-text" style="color: #047857;">0.00</span>
+            </div>
+            <div class="result-row highlight-green">
+                <span>Net Disbursement Amount (Corrected):</span>
+                <span id="resDisbursementAmt" style="font-size: 16px;">0.00</span>
+            </div>
+            <div class="result-row">
+                <span>Flat Interest Amount (Total):</span>
+                <span id="resTotalInterest" class="bold-text">0.00</span>
+            </div>
+            <div class="result-row">
+                <span>EMI Without BPI:</span>
+                <span id="resEmiWithout" class="bold-text">0.00</span>
+            </div>
+            <div class="result-row highlight-yellow">
+                <span>EMI With BPI (Final Monthly Payment):</span>
+                <span id="resEmiWith" style="font-size: 16px;">0.00</span>
+            </div>
+            <div class="result-row"
+                style="background-color: #fee2e2; font-weight: bold; padding: 8px; border-radius: 4px;">
+                <span>Final Net Down Payment (Customer Cash):</span>
+                <span id="resDownPayment" style="color: #b91c1c; font-size: 18px;">0.00</span>
+            </div>
+        </div>
+
+        <div class="signature-container">
+
+
+            <div class="signature-line">Aman Ansari</div>
+        </div>
+    </div>
+
+    </div>
+
+    <script>
+        function toggleMode() {
+            let mode = document.getElementById('calcMode').value;
+            let financeInput = document.getElementById('financeAmount');
+            let dpInput = document.getElementById('customerDPInput');
+
+            if (mode === "FINANCE_BASED") {
+                financeInput.disabled = false;
+                financeInput.classList.remove('disabled-input');
+                dpInput.disabled = true;
+                dpInput.classList.add('disabled-input');
+            } else {
+                financeInput.disabled = true;
+                financeInput.classList.add('disabled-input');
+                dpInput.disabled = false;
+                dpInput.classList.remove('disabled-input');
+            }
+            calculateLogic();
+        }
+
+        function calculateLogic() {
+            try {
+                let d1 = new Date(document.getElementById('disbDate').value);
+                let d2 = new Date(document.getElementById('emiDate').value);
+                let graceDays = 0;
+                if (!isNaN(d1) && !isNaN(d2)) {
+                    let diffTime = d2 - d1;
+                    graceDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                    document.getElementById('resGraceDays').innerText = graceDays;
+                }
+
+                let mode = document.getElementById('calcMode').value;
+                let onRoadPrice = parseFloat(document.getElementById('onRoadPrice').value) || 0;
+                let tenure = parseInt(document.getElementById('tenure').value) || 0;
+                let flatRoi = parseFloat(document.getElementById('roi').value) || 0;
+
+                let procPercent = parseFloat(document.getElementById('processingPercent').value) || 0;
+                let docCharge = parseFloat(document.getElementById('docCharge').value) || 0;
+                let insurance = parseFloat(document.getElementById('insurance').value) || 0;
+                let rsa = parseFloat(document.getElementById('rsa').value) || 0;
+                let payAddonCash = document.getElementById('payAddonCash').value;
+
+                let baseFinanceAmount = 0;
+                let downPayment = 0;
+                let processingAmt = 0;
+                let finalFinanceAmount = 0;
+                let disbursementAmt = 0;
+
+                if (mode === "FINANCE_BASED") {
+                    baseFinanceAmount = parseFloat(document.getElementById('financeAmount').value) || 0;
+
+                    if (payAddonCash === "NO") {
+                        finalFinanceAmount = baseFinanceAmount + insurance + rsa;
+                        processingAmt = finalFinanceAmount * (procPercent / 100);
+                        downPayment = (onRoadPrice - baseFinanceAmount) + processingAmt + docCharge;
+                        disbursementAmt = baseFinanceAmount - processingAmt - docCharge;
+                    } else {
+                        finalFinanceAmount = baseFinanceAmount;
+                        processingAmt = baseFinanceAmount * (procPercent / 100);
+                        downPayment = (onRoadPrice - baseFinanceAmount) + processingAmt + docCharge + insurance + rsa;
+                        disbursementAmt = baseFinanceAmount - processingAmt - docCharge - insurance - rsa;
+                    }
+                    document.getElementById('customerDPInput').value = Math.round(downPayment);
+
+                } else {
+                    let targetedDP = parseFloat(document.getElementById('customerDPInput').value) || 0;
+
+                    if (payAddonCash === "NO") {
+                        let factor = (procPercent / 100);
+                        baseFinanceAmount = (onRoadPrice - targetedDP + docCharge + (insurance * factor) + (rsa * factor)) / (1 - factor);
+
+                        if (baseFinanceAmount > onRoadPrice) baseFinanceAmount = onRoadPrice;
+                        if (baseFinanceAmount < 0) baseFinanceAmount = 0;
+
+                        finalFinanceAmount = baseFinanceAmount + insurance + rsa;
+                        processingAmt = finalFinanceAmount * (procPercent / 100);
+                        downPayment = (onRoadPrice - baseFinanceAmount) + processingAmt + docCharge;
+                        disbursementAmt = baseFinanceAmount - processingAmt - docCharge;
+                    } else {
+                        let factor = (procPercent / 100);
+                        baseFinanceAmount = (onRoadPrice - targetedDP + docCharge + insurance + rsa) / (1 - factor);
+
+                        if (baseFinanceAmount > onRoadPrice) baseFinanceAmount = onRoadPrice;
+                        if (baseFinanceAmount < 0) baseFinanceAmount = 0;
+
+                        finalFinanceAmount = baseFinanceAmount;
+                        processingAmt = baseFinanceAmount * (procPercent / 100);
+                        downPayment = (onRoadPrice - baseFinanceAmount) + processingAmt + docCharge + insurance + rsa;
+                        disbursementAmt = baseFinanceAmount - processingAmt - docCharge - insurance - rsa;
+                    }
+                    document.getElementById('financeAmount').value = Math.round(baseFinanceAmount);
+                }
+
+                let ltvPercent = 0;
+                if (onRoadPrice > 0) {
+                    ltvPercent = (baseFinanceAmount / onRoadPrice) * 100;
+                }
+                document.getElementById('resLtvPercent').innerText = ltvPercent.toFixed(1) + "%";
+
+                document.getElementById('resBaseFinanceCalculated').innerText = baseFinanceAmount.toFixed(2);
+                document.getElementById('resFinalLoanAmt').innerText = finalFinanceAmount.toFixed(2);
+                document.getElementById('resProcessingAmt').innerText = processingAmt.toFixed(2);
+                document.getElementById('resDisbursementAmt').innerText = disbursementAmt.toFixed(2);
+
+                let emiWithoutBPI = 0;
+                let emiWithBPI = 0;
+                let totalInterest = 0;
+
+                if (finalFinanceAmount > 0 && tenure > 0 && flatRoi > 0) {
+                    let tenureInYears = tenure / 12;
+                    totalInterest = finalFinanceAmount * (flatRoi / 100) * tenureInYears;
+                    emiWithoutBPI = (finalFinanceAmount + totalInterest) / tenure;
+
+                    let dailyInterestRate = (flatRoi / 100) / 365;
+                    let bpiInterest = finalFinanceAmount * dailyInterestRate * graceDays;
+                    emiWithBPI = emiWithoutBPI + (bpiInterest / tenure);
+                }
+
+                document.getElementById('resTotalInterest').innerText = totalInterest.toFixed(2);
+                document.getElementById('resEmiWithout').innerText = emiWithoutBPI.toFixed(2);
+                document.getElementById('resEmiWith').innerText = emiWithBPI.toFixed(2);
+                document.getElementById('resDownPayment').innerText = downPayment.toFixed(2);
+
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        window.onload = function () {
+            let today = new Date();
+            let options = { day: 'numeric', month: 'long', year: 'numeric' };
+            document.getElementById('currentDate').innerText = today.toLocaleDateString('en-GB', options);
+            calculateLogic();
+        };
+    </script>
+</body>
+
+</html>
